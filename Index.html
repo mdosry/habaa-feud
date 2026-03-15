@@ -3,35 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>هبّة فيود - البطولة 🏆</title>
+    <title>هبّة فيود - المنظور الذكي 🏆</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
     <style>
-        :root { --blue-dark: #000814; --blue-panel: #001d3d; --gold: #ffc300; --red: #ff0000; --white: #ffffff; }
-        body { background: var(--blue-dark); font-family: 'Tajawal', sans-serif; color: white; margin: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; height: 100vh; }
+        :root { --blue-dark: #000814; --blue-panel: #001d3d; --gold: #ffc300; --red: #ff0000; }
+        body { 
+            background: var(--blue-dark); font-family: 'Tajawal', sans-serif; color: white; 
+            margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; 
+        }
         
-        /* شريط المعلومات العلوي */
-        .info-bar { width: 100%; background: #001529; padding: 10px 0; border-bottom: 3px solid var(--gold); display: flex; flex-direction: column; align-items: center; }
-        .round-counter { font-size: 16px; color: var(--gold); font-weight: 800; margin-bottom: 5px; }
-        .multiplier-tag { font-size: 12px; background: var(--red); color: white; padding: 2px 10px; border-radius: 5px; font-weight: 900; visibility: hidden; }
+        /* شريط المعلومات */
+        .header { background: #001529; border-bottom: 3px solid var(--gold); padding: 10px; flex-shrink: 0; }
+        .round-info { text-align: center; font-weight: 800; color: var(--gold); margin-bottom: 5px; }
 
-        .header-scores { display: flex; justify-content: space-between; width: 100%; padding: 10px 0; }
-        .team { flex: 1; text-align: center; }
-        .score { font-size: 40px; font-weight: 900; color: var(--gold); }
-        .current-pts { flex: 0.5; background: var(--gold); color: black; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; border: 2px solid white; height: 60px; margin: auto 10px; }
+        .score-row { display: flex; justify-content: space-around; align-items: center; }
+        .team { text-align: center; cursor: pointer; flex: 1; }
+        .score { font-size: clamp(25px, 5vw, 45px); font-weight: 900; color: var(--gold); }
+        .current-pts { 
+            background: var(--gold); color: black; border-radius: 10px; 
+            font-size: clamp(20px, 4vw, 35px); font-weight: 900; 
+            padding: 5px 20px; border: 2px solid white; margin: 0 10px;
+        }
 
-        /* منطقة اللعب */
-        .board { width: 95%; max-width: 500px; margin-top: 10px; }
-        .question-box { background: linear-gradient(to bottom, #003566, #001d3d); padding: 20px; border-radius: 15px; border: 3px solid var(--gold); margin-bottom: 15px; font-size: 20px; font-weight: 900; text-align: center; }
-        
-        .ans-row { height: 50px; background: #003566; border: 2px solid var(--gold); margin-bottom: 8px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; cursor: pointer; position: relative; }
+        /* منطقة المحتوى الأساسية - تتغير حسب المنظور */
+        .game-area { 
+            flex: 1; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; padding: 10px; overflow-y: auto;
+        }
+
+        .question-box { 
+            background: linear-gradient(to bottom, #003566, #001d3d); 
+            padding: 15px; border-radius: 15px; border: 3px solid var(--gold); 
+            width: 90%; max-width: 600px; text-align: center; font-size: 18px; font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .answers-grid { 
+            width: 95%; max-width: 800px; 
+            display: grid; grid-template-columns: 1fr; gap: 8px; 
+        }
+
+        /* المنظور العرضي (Landscape) */
+        @media (orientation: landscape) {
+            .game-area { flex-direction: row; gap: 20px; align-items: flex-start; }
+            .question-box { width: 35%; margin-bottom: 0; font-size: 16px; }
+            .answers-grid { grid-template-columns: 1fr 1fr; width: 60%; }
+            .controls { position: relative !important; bottom: 0 !important; flex-direction: column !important; }
+            .x-btn { width: 50px !important; height: 50px !important; font-size: 25px !important; }
+        }
+
+        .ans-row { 
+            height: 45px; background: #003566; border: 2px solid var(--gold); 
+            border-radius: 8px; display: flex; align-items: center; 
+            justify-content: center; font-size: 18px; font-weight: 900; 
+            cursor: pointer; position: relative;
+        }
         .ans-row.flipped { background: var(--gold); color: black; }
-        .pts-val { position: absolute; left: 15px; font-weight: 900; }
+        .pts-val { position: absolute; left: 10px; font-weight: 900; }
 
         /* التحكم */
-        .controls { position: fixed; bottom: 15px; display: flex; gap: 20px; align-items: center; }
-        .x-btn { background: var(--red); color: white; width: 70px; height: 70px; border-radius: 50%; border: 4px solid white; font-size: 35px; font-weight: 900; cursor: pointer; }
-        .next-btn { background: var(--white); color: black; padding: 12px 25px; border-radius: 50px; font-weight: 900; border: none; cursor: pointer; }
+        .controls { padding: 15px; display: flex; gap: 15px; align-items: center; justify-content: center; flex-shrink: 0; }
+        .x-btn { 
+            background: var(--red); color: white; width: 60px; height: 60px; 
+            border-radius: 50%; border: 3px solid white; font-size: 30px; 
+            font-weight: 900; cursor: pointer; box-shadow: 0 0 15px var(--red);
+        }
+        .next-btn { background: white; color: black; padding: 10px 20px; border-radius: 50px; font-weight: 900; border: none; cursor: pointer; }
 
         .flash-red { animation: flash 0.3s; }
         @keyframes flash { 0% { background: red; } 100% { background: var(--blue-dark); } }
@@ -39,24 +77,22 @@
 </head>
 <body>
 
-    <div class="info-bar">
-        <div class="round-counter" id="round-num">الجولة: 1 / 5</div>
-        <div class="multiplier-tag" id="multiplier-ui">نقاط مضاعفة X2</div>
-        <div class="header-scores">
-            <div class="team" onclick="addScore(0)"><h3>فريق أ</h3><div class="score" id="s0">0</div></div>
+    <div class="header">
+        <div class="round-info" id="round-num">الجولة: 1 / 5</div>
+        <div class="score-row">
+            <div class="team" onclick="addScore(0)"><h3>أ</h3><div class="score" id="s0">0</div></div>
             <div class="current-pts" id="round-pts">0</div>
-            <div class="team" onclick="addScore(1)"><h3>فريق ب</h3><div class="score" id="s1">0</div></div>
+            <div class="team" onclick="addScore(1)"><h3>ب</h3><div class="score" id="s1">0</div></div>
         </div>
     </div>
 
-    <div class="board">
+    <div class="game-area">
         <div class="question-box" id="q-text">تحميل...</div>
-        <div id="ans-list"></div>
-    </div>
-
-    <div class="controls">
-        <button class="x-btn" onclick="playWrong()">X</button>
-        <button class="next-btn" onclick="nextRound()">الجولة التالية ⮕</button>
+        <div class="answers-grid" id="ans-list"></div>
+        <div class="controls">
+            <button class="x-btn" onclick="playWrong()">X</button>
+            <button class="next-btn" onclick="nextRound()">التالي ⮕</button>
+        </div>
     </div>
 
     <audio id="snd-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
@@ -64,33 +100,20 @@
     <audio id="snd-win" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
 
     <script>
+        // مصفوفة الأسئلة (نفس اللي قبل)
         const bank = [
             {q: "أشهر عذر للسعودي إذا تأخر عن الموعد؟", a: [["الزحمة", 45], ["توني طالع", 25], ["العيال أخروني", 15], ["ما لقيت موقف", 10]]},
-            {q: "أكثر أكلة يطلبونها الناس يوم الجمعة؟", a: [["كبسة لحم", 50], ["بخاري", 20], ["مثلوثة", 15], ["شواية", 10]]},
             {q: "شيء دايم تلقاه في شنطة سيارة السعودي؟", a: [["فرشة / بساط", 35], ["عزبة قهوة", 30], ["منفاخ هواء", 20], ["كورة", 10]]},
+            {q: "أكثر أكلة يطلبونها الناس يوم الجمعة؟", a: [["كبسة لحم", 50], ["بخاري", 20], ["مثلوثة", 15], ["شواية", 10]]},
             {q: "وش تطلب من البقالة إذا كنت جوعان؟", a: [["ببسي وتصالي", 40], ["شبس", 25], ["كيك لوزين", 20], ["تونه", 10]]},
             {q: "أشهر هدية يجيبها المعتمر من مكة؟", a: [["مساويك", 40], ["سجادة", 25], ["ماء زمزم", 20], ["سبحة", 10]]}
         ];
 
-        let round = 1;
-        let roundScore = 0;
-        let totalScores = [0, 0];
-        let multiplier = 1;
+        let round = 1, roundScore = 0, totalScores = [0, 0];
 
         function nextRound() {
             if (round > 5) return location.reload();
-            
-            // تحديث الماعف بناء على الجولة
-            if (round === 3) multiplier = 2;
-            if (round >= 4) multiplier = 3;
-
             document.getElementById('round-num').innerText = `الجولة: ${round} / 5`;
-            const multUI = document.getElementById('multiplier-ui');
-            if (multiplier > 1) {
-                multUI.style.visibility = 'visible';
-                multUI.innerText = `نقاط مضاعفة X${multiplier}`;
-            } else { multUI.style.visibility = 'hidden'; }
-
             loadQuestion(round - 1);
             round++;
         }
@@ -104,7 +127,7 @@
             bank[index].a.forEach((ans, i) => {
                 const div = document.createElement('div');
                 div.className = 'ans-row';
-                div.innerHTML = `<span style="opacity:0.3">${i+1}</span>`;
+                div.innerHTML = `<span style="opacity:0.3; margin-left:10px">${i+1}</span>`;
                 div.onclick = () => reveal(div, ans[0], ans[1]);
                 list.appendChild(div);
             });
@@ -114,10 +137,15 @@
             if (el.classList.contains('flipped')) return;
             document.getElementById('snd-correct').play();
             el.classList.add('flipped');
-            const finalPts = pts * multiplier;
-            el.innerHTML = `<span>${txt}</span><span class="pts-val">${finalPts}</span>`;
-            roundScore += finalPts;
+            el.innerHTML = `<span>${txt}</span><span class="pts-val">${pts}</span>`;
+            roundScore += pts;
             document.getElementById('round-pts').innerText = roundScore;
+        }
+
+        function playWrong() {
+            document.getElementById('snd-wrong').play();
+            document.body.classList.add('flash-red');
+            setTimeout(() => document.body.classList.remove('flash-red'), 300);
         }
 
         function addScore(teamIdx) {
@@ -128,15 +156,6 @@
             document.getElementById('s' + teamIdx).innerText = totalScores[teamIdx];
             roundScore = 0;
             document.getElementById('round-pts').innerText = "0";
-            if (round > 5) {
-                setTimeout(() => alert(`انتهت البطولة! الفائز هو فريق ${teamIdx === 0 ? 'أ' : 'ب'}`), 1000);
-            }
-        }
-
-        function playWrong() {
-            document.getElementById('snd-wrong').play();
-            document.body.classList.add('flash-red');
-            setTimeout(() => document.body.classList.remove('flash-red'), 300);
         }
 
         nextRound();
